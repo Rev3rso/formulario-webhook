@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Formulario de Registro</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+    .card { background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); padding: 40px; width: 100%; max-width: 460px; }
+    h1 { font-size: 1.6rem; color: #1a1a2e; margin-bottom: 6px; }
+    p.sub { color: #888; font-size: 0.85rem; margin-bottom: 24px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; color: #333; margin-bottom: 5px; }
+    input { width: 100%; padding: 11px 13px; border: 1.5px solid #ddd; border-radius: 8px; font-size: 0.95rem; outline: none; margin-bottom: 18px; }
+    input:focus { border-color: #ff6d00; }
+    #btnEnviar { width: 100%; background: #ff6d00; color: white; border: none; padding: 13px; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    #btnEnviar:disabled { background: #bbb; cursor: not-allowed; }
+    #exito { display: none; text-align: center; padding: 10px 0; }
+    #exito h2 { color: #2d7a4f; margin-bottom: 8px; }
+    #exito p { color: #555; margin-bottom: 16px; }
+    #btnVolver { background: none; border: 2px solid #ff6d00; color: #ff6d00; padding: 10px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    #msgError { display: none; background: #fdecea; color: #c0392b; border: 1px solid #f5b7b1; border-radius: 8px; padding: 12px; text-align: center; font-size: 0.88rem; margin-top: 12px; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div id="panelForm">
+    <h1>Registro</h1>
+    <p class="sub">Completa tus datos para registrarte</p>
+    <form id="form">
+      <label for="nombre">Nombre completo</label>
+      <input type="text" id="nombre" placeholder="Juan Garcia" required/>
+      <label for="mail">Correo electronico</label>
+      <input type="email" id="mail" placeholder="juan@email.com" required/>
+      <label for="telefono">Telefono</label>
+      <input type="tel" id="telefono" placeholder="+34 612 345 678" required/>
+      <button type="submit" id="btnEnviar">Enviar</button>
+    </form>
+    <div id="msgError"></div>
+  </div>
+  <div id="exito">
+    <div style="font-size:3rem;margin-bottom:12px">OK</div>
+    <h2>Registro completado!</h2>
+    <p>Tus datos han sido guardados correctamente.</p>
+    <button id="btnVolver" onclick="volver()">Registrar otro</button>
+  </div>
+</div>
+<script>
+  const BACKEND_URL = '/api/submit';
+  function volver() {
+    document.getElementById('exito').style.display = 'none';
+    document.getElementById('panelForm').style.display = 'block';
+    document.getElementById('form').reset();
+  }
+  document.getElementById('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('btnEnviar');
+    const err = document.getElementById('msgError');
+    btn.disabled = true; btn.textContent = 'Enviando...';
+    err.style.display = 'none';
+    const datos = { nombre: document.getElementById('nombre').value.trim(), mail: document.getElementById('mail').value.trim(), telefono: document.getElementById('telefono').value.trim() };
+    try {
+      const res = await fetch(BACKEND_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) });
+      if (res.ok) { document.getElementById('panelForm').style.display = 'none'; document.getElementById('exito').style.display = 'block'; }
+      else { throw new Error('Error ' + res.status); }
+    } catch (e2) { err.textContent = 'Error: ' + e2.message; err.style.display = 'block'; }
+    btn.disabled = false; btn.textContent = 'Enviar';
+  });
+</script>
+</body>
+</html>
